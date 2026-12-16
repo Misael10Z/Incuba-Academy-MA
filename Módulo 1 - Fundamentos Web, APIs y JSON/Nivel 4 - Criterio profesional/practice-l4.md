@@ -6,20 +6,28 @@ $$
 $$
 ## 2. Posibles problemas y riesgos
 
-1. **Frecuencia x Cantidad:** Consultar cada 5 segundos por la cifra indicada aumenta el uso de recursos operativos, reduciendo la disponibilidad de los mismos para otras tareas.
-2. **Frecuencia x Latencia:** La reiteración de productos puede verse ralentizada si el programa no está diseñado para manejar más de 100 elementos simultáneamente, y si también a su vez solo puede gestionar una consulta por vez, la lógica de reintento podría detectar que no se recibió ninguna respuesta de una segunda petición (rechazada por el propio programa por proceso ya activo) y reejecutar las consultas (solo en caso de que estuviera mal diseñada, ya que el programa debería detectar y desactivar el reintento si ya tiene el proceso activo, hasta que finalice).
-3. **Cantidad x Costo:** Además de la frecuencia, si no hay nuevos cambios a detectar, cada operación derrochará presupuesto de forma innecesaria (si se cobra por ejecución).
-   No obstante, aunque se podría pensar en implementar operaciones por eventos, un alto margen de volumen de transacciones (cambio de stock) como modificaciones (precio, descripción, etc) podría hacer considerar como mejor opción la operación por frecuencia (si son 17.280 peticiones diarias por frecuencia, en un caso de altas transacciones, por eventos podrían ejecutarse hasta el doble o más; no es lo mismo 2 ejecuciones en diez segundos que 400 eventos en un segundo, respectivamente). Es por esto que este factor está sujeto a determinadas condiciones, tratando de encontrar un equilibro de beneficio/costo admisible. ^Referencia-1
-4. **Config.js:** Este archivo debe declararse obligatoriamente dentro del archivo `.gitignore`, ya que almacenan tokens sensibles (por ejemplo que incluya la autorización necesaria para la ejecución de las consultas).
-5. **Errores:** Que solo sean registrados en console.log demuestra una ineficiencia del seguimiento de trazabilidad, ya que la consola imprime otras líneas de información que puede no ser relevantes para el diagnóstico del sistema. Deben o deberían ser estrictos de archivos logs (es aceptable si son utilizados en entornos de desarrollo o testing).
-6. **Query `skip`:** Si se consulta siempre sobre los primeros 100 productos, esta query pasa a ser innecesaria, aumentando ligeramente (o imperceptiblemente) la latencia y costo de ejecución.
-7. **Límite de 100:** Consulta los mismos productos, excluyendo la posible existencia de más productos. Si es a conciencia, no habría inconvenientes. Si no lo es, la empresa estaría perdiendo información valiosa que puede utilizar para estudios de mercado, por ejemplo, por lo que debería ser incremental (`skip` tomaría sentido).
-8. **Reintentos:** El retry se hace hasta recibir una respuesta. Si no existe un tiempo máximo de espera, puede quedar el sistema esperando indefinidamente.
+#### 1. **Frecuencia x Cantidad:**
+Consultar cada 5 segundos por la cifra indicada aumenta el uso de recursos operativos, reduciendo la disponibilidad de los mismos para otras tareas.
+#### 2. **Frecuencia x Latencia:**
+La reiteración de productos puede verse ralentizada si el programa no está diseñado para manejar más de 100 elementos simultáneamente, y si también a su vez solo puede gestionar una consulta por vez, la lógica de reintento podría detectar que no se recibió ninguna respuesta de una segunda petición (rechazada por el propio programa por proceso ya activo) y reejecutar las consultas (solo en caso de que estuviera mal diseñada, ya que el programa debería detectar y desactivar el reintento si ya tiene el proceso activo, hasta que finalice).
+#### 3. **Cantidad x Costo:**
+Además de la frecuencia, si no hay nuevos cambios a detectar, cada operación derrochará presupuesto de forma innecesaria (si se cobra por ejecución).
+   No obstante, aunque se podría pensar en implementar operaciones por eventos, un alto margen de volumen de transacciones (cambio de stock) como modificaciones (precio, descripción, etc) podría hacer considerar como mejor opción la operación por frecuencia (si son 17.280 peticiones diarias por frecuencia, en un caso de altas transacciones, por eventos podrían ejecutarse hasta el doble o más; no es lo mismo 2 ejecuciones en diez segundos que 400 eventos en un segundo, respectivamente). Es por esto que este factor está sujeto a determinadas condiciones, tratando de encontrar un equilibro de beneficio/costo admisible.
+#### 4. **Config.js:**
+Este archivo debe declararse obligatoriamente dentro del archivo `.gitignore`, ya que almacenan tokens sensibles (por ejemplo que incluya la autorización necesaria para la ejecución de las consultas).
+#### 5. **Errores:**
+Que solo sean registrados en console.log demuestra una ineficiencia del seguimiento de trazabilidad, ya que la consola imprime otras líneas de información que puede no ser relevantes para el diagnóstico del sistema. Deben o deberían ser estrictos de archivos logs (es aceptable si son utilizados en entornos de desarrollo o testing).
+#### 6. **Query `skip`:**
+Si se consulta siempre sobre los primeros 100 productos, esta query pasa a ser innecesaria, aumentando ligeramente (o imperceptiblemente) la latencia y costo de ejecución.
+#### 7. **Límite de 100:**
+Consulta los mismos productos, excluyendo la posible existencia de más productos. Si es a conciencia, no habría inconvenientes. Si no lo es, la empresa estaría perdiendo información valiosa que puede utilizar para estudios de mercado, por ejemplo, por lo que debería ser incremental (`skip` tomaría sentido).
+#### 8. **Reintentos:**
+El retry se hace hasta recibir una respuesta. Si no existe un tiempo máximo de espera, puede quedar el sistema esperando indefinidamente.
 
 ## 3. Dictaminar severidad, impacto y recomendación
 
-
-> [!NOTA] Aclaración
+> <ins>**NOTA:** Aclaración</ins>
+>
 > Se entiende por:
 > 1. Severidad: Urgencia/prioridad/Requiere revisión.
 > 2. Impacto: Qué tan negativa es la consecuencia sobre el negocio. Menor puntaje, más tolerable.
@@ -41,7 +49,7 @@ Propone esta combinación de límite y exclusión de registros al momento de rec
 
 ## 5. Escenario de polling vs eventos
 
-Como en lo descrito en el [[#^Referencia-1|punto 2.3]].
+Como en lo descrito en el [punto 2.3](#3-cantidad-x-costo).
 
 ## 6. Node.js vs Power Automate vs n8n vs Make
 
@@ -56,8 +64,9 @@ Sin explayarme demasiado y retomando el caso competente, es un proceso de relati
 ### 6.2 Power Automate
 
 La ventaja aquí es que es un ecosistema o herramienta donde casi o directamente, se crean flujos procedimentales sin código.
-Es una solución conveniente y cómoda (no requiere conocimiento de codificación profundo) para empresas familiarizadas con el ecosistema de Microsoft, donde sus operaciones utilizan a menudo las herramientas. Solo deberán configurarse los nodos de entrada y salida para mantener integridad en los datos (transformación, si es necesario). ^Referencia-2
+Es una solución conveniente y cómoda (no requiere conocimiento de codificación profundo) para empresas familiarizadas con el ecosistema de Microsoft, donde sus operaciones utilizan a menudo las herramientas. Solo deberán configurarse los nodos de entrada y salida para mantener integridad en los datos (transformación, si es necesario).
+
 ### 6.3 n8n y Make
 
-Similar al [[#6.2 Power Automate |punto anterior]], pero se requiere de una base técnica suficiente para configurar sus procesos (sobre todo n8n).
+Similar al [punto anterior](#62-power-automate), pero se requiere de una base técnica suficiente para configurar sus procesos (sobre todo n8n).
 Tanto Power Automate como estos, no requieren de preparar previamente un entorno de desarrollo para funcionar, sino que ya existen sobre un stack concreto (iPaaS, Plataforma de integración como servicio) con todas las librerías, herramientas, extensiones, APIs key, MCP y demás tecnologías para concretar el flujo de automatización pretendido.
